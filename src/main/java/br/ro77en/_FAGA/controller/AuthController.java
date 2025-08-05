@@ -1,0 +1,33 @@
+package br.ro77en._FAGA.controller;
+
+import br.ro77en._FAGA.model.User;
+import br.ro77en._FAGA.model.UserRequestDTO;
+import br.ro77en._FAGA.model.UserResponseDTO;
+import br.ro77en._FAGA.service.AuthService;
+import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @Autowired
+    private ModelMapper modelMapper;
+
+    @PostMapping("/register")
+    public ResponseEntity<UserResponseDTO> createUser(@RequestBody UserRequestDTO requestDTO) {
+        User newUser = authService.createUser(requestDTO.login(), requestDTO.password());
+        UserResponseDTO responseDTO = modelMapper.map(newUser, UserResponseDTO.class);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+}
